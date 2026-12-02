@@ -37,28 +37,68 @@ function ConsultationChecklist() {
 
   return (
     <div className="grid gap-6 lg:grid-cols-2">
-      <div className="space-y-6">
-        {consultationPrompts.map((prompt) => (
-          <fieldset key={prompt.category}>
-            <legend className="font-semibold">{prompt.category}</legend>
-            <div className="mt-2 space-y-1">
-              {prompt.questions.map((question) => (
-                <label
-                  key={question}
-                  className="flex cursor-pointer items-start gap-3 rounded-lg p-2 hover:bg-surface-muted"
+      <div className="space-y-3">
+        {consultationPrompts.map((prompt, index) => {
+          const chosen = prompt.questions.filter((q) => selected.has(q)).length;
+          return (
+            // Native <details>: keyboard and screen-reader support come for free.
+            <details
+              key={prompt.category}
+              className="group rounded-3xl border border-border bg-surface shadow-sm transition-shadow open:shadow-md"
+            >
+              <summary className="flex cursor-pointer list-none items-center gap-4 rounded-3xl px-5 py-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
+                <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-surface-muted text-xs font-medium text-muted">
+                  {index + 1}
+                </span>
+                <span className="flex-1 font-semibold">{prompt.category}</span>
+                {chosen > 0 && (
+                  <span className="rounded-full bg-primary-soft px-2.5 py-0.5 text-xs font-medium text-primary">
+                    {chosen} chosen
+                  </span>
+                )}
+                <span
+                  aria-hidden="true"
+                  className="flex size-9 shrink-0 items-center justify-center rounded-full border border-border bg-surface text-lg leading-none transition-transform group-open:rotate-45 group-open:bg-surface-muted"
                 >
-                  <input
-                    type="checkbox"
-                    checked={selected.has(question)}
-                    onChange={() => toggle(question)}
-                    className="mt-1 size-5 shrink-0 accent-primary"
-                  />
-                  <span>{question}</span>
-                </label>
-              ))}
-            </div>
-          </fieldset>
-        ))}
+                  +
+                </span>
+              </summary>
+              <div className="mx-3 mb-3 space-y-1 rounded-2xl bg-surface-muted p-2">
+                {prompt.questions.map((question) => {
+                  const checked = selected.has(question);
+                  return (
+                    <label
+                      key={question}
+                      className="flex cursor-pointer items-start gap-3 rounded-xl p-3 hover:bg-surface has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-ring"
+                    >
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={() => toggle(question)}
+                        className="sr-only"
+                      />
+                      <span
+                        aria-hidden="true"
+                        className={`mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border transition-colors ${
+                          checked
+                            ? "border-primary bg-primary text-primary-contrast"
+                            : "border-border bg-surface"
+                        }`}
+                      >
+                        {checked && (
+                          <svg viewBox="0 0 16 16" className="size-3" fill="none" stroke="currentColor" strokeWidth="2.5">
+                            <path d="M3.5 8.5l3 3 6-7" strokeLinecap="round" strokeLinejoin="round" />
+                          </svg>
+                        )}
+                      </span>
+                      <span>{question}</span>
+                    </label>
+                  );
+                })}
+              </div>
+            </details>
+          );
+        })}
       </div>
 
       {/* top-24 keeps this clear of the sticky site header. */}
