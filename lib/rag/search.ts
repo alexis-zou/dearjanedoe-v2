@@ -116,8 +116,10 @@ export interface RetrieveOptions {
   school?: string;
   /** True when the school follows the systemwide UC policy. */
   isUC?: boolean;
-  /** Passages from the school's own files (and UC systemwide). */
+  /** Passages from the school's own file. */
   schoolK?: number;
+  /** Passages from the shared UC policy (UC campuses only). */
+  ucK?: number;
   /** Passages from the federal baseline. */
   federalK?: number;
   /** Passages when no school is selected (searched across everything). */
@@ -128,25 +130,51 @@ export const FEDERAL_SOURCE = "title-ix-federal";
 export const UC_SOURCE = "uc-systemwide";
 
 /**
+ * Top `k` passages from one source. If search finds fewer than `k` (say, a question with no
+ * words in common and no embedding), the rest are filled with the source's passages in
+ * file order — its overview and office contacts come first — so a school is never
+ * answered without its own basics.
+ */
+function fromSource(
+  chunks: SearchChunk[],
+  query: string,
+  queryEmbedding: Float32Array | null,
+  k: number,
+): SearchResult[] {
+  const found = hybridSearch(chunks, query, queryEmbedding, k);
+  const seen = new Set(found.map((r) => r.chunk));
+  for (const chunk of chunks) {
+    if (found.length >= k) break;
+    if (!seen.has(chunk)) found.push({ chunk, score: 0 });
+  }
+  return found;
+}
+
+/**
  * Pick the passages to send with a question. With a school selected, only that school's
- * files (plus UC systemwide for UC campuses) and the federal baseline are searched, so an
- * answer about UCLA can never be built from Yale's policy. Each part gets its own quota so
- * federal text can't crowd out the school's own offices and contacts.
+ * file (plus the shared UC policy for UC campuses) and the federal baseline are searched,
+ * so an answer about UCLA can never be built from Yale's policy. Each part has its own
+ * quota so one part can't crowd out another: a UC campus gets its own offices and
+ * contacts AND the systemwide rules (process, appeals, amnesty).
  */
 export function retrieve(
   chunks: SearchChunk[],
   query: string,
   queryEmbedding: Float32Array | null,
-  { school, isUC = false, schoolK = 5, federalK = 3, allK = 8 }: RetrieveOptions = {},
+  { school, isUC = false, schoolK, ucK = 3, federalK = 2, allK = 8 }: RetrieveOptions = {},
 ): SearchResult[] {
-  if (!school) return hybridSearch(chunks, query, queryEmbedding, allK);
-  const schoolSources = new Set(isUC ? [school, UC_SOURCE] : [school]);
-  const own = chunks.filter((c) => schoolSources.has(c.source));
-  const federal = chunks.filter((c) => c.source === FEDERAL_SOURCE);
-  return [
-    ...hybridSearch(own, query, queryEmbedding, schoolK),
-    ...hybridSearch(federal, query, queryEmbedding, federalK),
-  ];
+  if (!school) {
+    // No school picked: the federal baseline is the main answer, so it always gets a share
+    // (padded with its overview, which says who Title IX covers), and schools fill the rest.
+    const federal = fromSource(chunks.filter((c) => c.source === FEDERAL_SOURCE), query, queryEmbedding, 3);
+    const others = chunks.filter((c) => c.source !== FEDERAL_SOURCE);
+    return [...federal, ...hybridSearch(others, query, queryEmbedding, allK - federal.length)];
+  }
+  const bySource = (source: string) => chunks.filter((c) => c.source === source);
+  const results = fromSource(bySource(school), query, queryEmbedding, schoolK ?? (isUC ? 3 : 5));
+  if (isUC) results.push(...fromSource(bySource(UC_SOURCE), query, queryEmbedding, ucK));
+  results.push(...hybridSearch(bySource(FEDERAL_SOURCE), query, queryEmbedding, federalK));
+  return results;
 }
 
 /** Format retrieved passages for the prompt. */

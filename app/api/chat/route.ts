@@ -15,6 +15,7 @@ import {
   fallbackReply,
   parseReview,
   type Review,
+  type ReviewIssue,
 } from "@/lib/ai/review";
 
 // Route handlers run on the Node.js runtime by default — we rely on that to read the
@@ -41,7 +42,7 @@ const MAX_CHARS_PER_MESSAGE = 8000;
 
 // The question's embedding is one quick call; if it's slow or fails we fall back to
 // keyword-only search rather than failing the reply.
-const EMBED_TIMEOUT_MS = 4000;
+const EMBED_TIMEOUT_MS = 10000;
 
 // ---- Build the byte-stable prompts from lib/prompts/system.md + the school list ----
 // Keep these exact strings identical across requests so prompt caching hits. The policy
@@ -158,7 +159,20 @@ export async function POST(req: Request) {
   // ---- RAG: retrieve the passages for this question and put them in the user turn ----
   // (The user turn, not the system prompt, so the cached system prefix stays byte-stable.)
   const crisis = looksLikeCrisis(userText);
-  const sources = await retrieveSources(clean, apiKey, schoolInfo, crisis);
+  const retrieval = await retrieveSources(clean, apiKey, schoolInfo, crisis);
+  const sources = retrieval.text;
+
+  // Eval trace (scripts/eval): only on the local dev server, only when asked for. Lets the
+  // eval see what retrieval and the reviewer did. Never enabled in production.
+  const tracing = process.env.NODE_ENV === "development" && req.headers.get("x-eval") === "1";
+  const trace: EvalTrace = {
+    crisisDetected: crisis,
+    retrieval: { mode: retrieval.mode, ids: retrieval.ids, embedError: retrieval.embedError },
+    attempts: [],
+    fallback: false,
+  };
+  const reply = (text: string) =>
+    Response.json(tracing ? { reply: text, trace } : { reply: text }, { headers: NO_STORE });
   const outgoing = clean.map((m) => ({ ...m }));
   const last = outgoing[outgoing.length - 1];
   last.content =
@@ -187,18 +201,25 @@ export async function POST(req: Request) {
     for (let revisions = 0; draft !== null; revisions++) {
       const review = await reviewReply(anthropic, prompts.reviewer, outgoing, draft);
       // Fail closed: a reply that couldn't be reviewed is not sent.
-      if (!review) break;
+      if (!review) {
+        trace.attempts.push({ draft, verdict: "review_failed", blocking: [], minor: [] });
+        break;
+      }
 
       const blocking = blockingIssues(review, lastUserMessage, draft);
+      trace.attempts.push({
+        draft,
+        verdict: review.verdict,
+        blocking,
+        minor: review.issues.filter((i) => i.severity === "minor"),
+      });
       // Categories only (no content), so we can watch what the reviewer catches.
       console.log(
         `[/api/chat] review attempt=${revisions + 1} verdict=${review.verdict} ` +
           `blocking=${blocking.map((i) => i.category).join(",") || "none"} ` +
           `minor=${review.issues.filter((i) => i.severity === "minor").length}`,
       );
-      if (blocking.length === 0) {
-        return Response.json({ reply: draft }, { headers: NO_STORE });
-      }
+      if (blocking.length === 0) return reply(draft);
       if (revisions >= MAX_REVISIONS) break;
 
       // Ask the writer to fix it. The note is a mid-conversation system message after the
@@ -210,7 +231,8 @@ export async function POST(req: Request) {
     }
 
     console.warn("[/api/chat] no reply passed review; sending fallback");
-    return Response.json({ reply: fallbackReply(lastUserMessage) }, { headers: NO_STORE });
+    trace.fallback = true;
+    return reply(fallbackReply(lastUserMessage));
   } catch (err) {
     // Name and status only: the full error can include the request, and so the messages.
     const { name, status } = (err ?? {}) as { name?: string; status?: number };
@@ -231,7 +253,7 @@ async function retrieveSources(
   apiKey: string,
   school: (typeof SCHOOLS)[number] | undefined,
   crisis: boolean,
-): Promise<string> {
+): Promise<{ text: string; ids: string[]; mode: "hybrid" | "keyword"; embedError?: string }> {
   const userTurns = conversation.filter((m) => m.role === "user").slice(-2);
   let query = userTurns.map((m) => m.content).join("\n");
   // A crisis message rarely names the help it needs, so also look for the school's
@@ -239,10 +261,15 @@ async function retrieveSources(
   if (crisis) query += "\nconfidential advocate 24/7 crisis line counseling emergency support";
 
   let queryEmbedding: Float32Array | null = null;
-  try {
-    [queryEmbedding] = await embed([query], "search_query", apiKey, AbortSignal.timeout(EMBED_TIMEOUT_MS));
-  } catch (err) {
-    console.warn(`[/api/chat] query embedding failed, using keyword search only: ${(err as Error).message}`);
+  let embedError: string | undefined;
+  // One retry: a single slow or failed call shouldn't drop us to keyword-only search.
+  for (let attempt = 1; attempt <= 2 && !queryEmbedding; attempt++) {
+    try {
+      [queryEmbedding] = await embed([query], "search_query", apiKey, AbortSignal.timeout(EMBED_TIMEOUT_MS));
+    } catch (err) {
+      embedError = `${(err as Error).name}: ${(err as Error).message}`;
+      console.warn(`[/api/chat] query embedding attempt ${attempt} failed: ${embedError}`);
+    }
   }
 
   const results = retrieve(loadIndex(), query, queryEmbedding, {
@@ -254,7 +281,24 @@ async function retrieveSources(
     `[/api/chat] retrieved mode=${queryEmbedding ? "hybrid" : "keyword"} ` +
       `ids=${results.map((r) => r.chunk.id).join(",")}`,
   );
-  return formatSources(results);
+  return {
+    text: formatSources(results),
+    ids: results.map((r) => r.chunk.id),
+    mode: queryEmbedding ? "hybrid" : "keyword",
+    embedError: queryEmbedding ? undefined : embedError,
+  };
+}
+
+interface EvalTrace {
+  crisisDetected: boolean;
+  retrieval: { mode: "hybrid" | "keyword"; ids: string[]; embedError?: string };
+  attempts: {
+    draft: string;
+    verdict: "pass" | "revise" | "review_failed";
+    blocking: ReviewIssue[];
+    minor: ReviewIssue[];
+  }[];
+  fallback: boolean;
 }
 
 type Usage = {

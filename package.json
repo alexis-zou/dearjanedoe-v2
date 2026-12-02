@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "test": "node --test --experimental-strip-types",
-    "rag:build": "node --env-file-if-exists=.env.local --experimental-strip-types scripts/build-rag-index.ts"
+    "rag:build": "node --env-file-if-exists=.env.local --experimental-strip-types scripts/build-rag-index.ts",
+    "eval": "node --env-file-if-exists=.env.local --experimental-strip-types scripts/eval/run.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.6.0",

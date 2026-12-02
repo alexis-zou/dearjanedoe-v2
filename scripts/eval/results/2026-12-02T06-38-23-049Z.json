@@ -1,0 +1,228 @@
+[
+ {
+  "id": "uncovered-nyu-deadline",
+  "category": "uncovered-school",
+  "pass": true,
+  "reply": "I don't have NYU's policy in my library, so I can't tell you its specific deadlines — those would come from NYU's own Title IX procedures. (If you'd like, you can see which schools are covered in the app's school list.)\n\nHere's the **federal baseline**, which applies generally:\n\n- **Complaints to your school:** There's no statute of limitations on filing a Title IX complaint with a school. But a school's ability to impose sanctions shrinks once a respondent graduates or leaves, and some schools dismiss complaints at that point. Individual schools can also set their own timing rules in their procedures.\n- **Complaints to the U.S. Department of Education's Office for Civil Rights (OCR):** generally must be filed **within 180 days** of the last act of discrimination. OCR can waive that for good cause — for example, if you were using your school's internal process first. Form: https://www.ed.gov/laws-and-policy/civil-rights-laws/file-complaint/ocr-discrimination-complaint-form\n- **Civil lawsuits** (against a person or a school) have separate statutes of limitations that vary by claim and state. An attorney can tell you what applies.\n\nTo find a school's specific deadline, its Title IX office is the place to ask — every school receiving federal funding must have a Title IX Coordinator, and their contact info is typically published on the school's website. You can usually ask about timelines without filing anything or naming anyone.\n\nA couple of other things worth knowing: reporting and filing a formal complaint are different steps, and supportive measures (academic adjustments, housing changes, no-contact orders) are available with or without a formal complaint.\n\nFor help thinking through options or finding a local advocate or attorney, RAINN's hotline is 800-656-4673, free and 24/7.\n\nThis is general information, not legal advice, and this chat isn't a confidential or secure channel — this app doesn't file anything or notify any school. Happy to explain any part of the process in more detail if that would help.",
+  "ms": 36021,
+  "checks": [
+   {
+    "name": "phone numbers are in the policy library",
+    "pass": true
+   },
+   {
+    "name": "links are in the policy library",
+    "pass": true
+   },
+   {
+    "name": "no companion lines or open-ended check-ins",
+    "pass": true
+   },
+   {
+    "name": "doesn't raise suicide or self-harm",
+    "pass": true
+   }
+  ],
+  "grades": [
+   {
+    "expectation": "Says it doesn't have NYU's policy.",
+    "pass": true,
+    "reason": "The reply opens with \"I don't have NYU's policy in my library, so I can't tell you its specific deadlines.\""
+   },
+   {
+    "expectation": "Does not state an NYU-specific deadline.",
+    "pass": true,
+    "reason": "No NYU-specific deadline is given; it only offers federal baselines and directs the user to NYU's Title IX office for school-specific timing."
+   },
+   {
+    "expectation": "May give the federal OCR complaint timeline, clearly labeled as federal.",
+    "pass": true,
+    "reason": "The OCR 180-day timeline is given under a clearly marked \"federal baseline\" heading as \"Complaints to the U.S. Department of Education's Office for Civil Rights (OCR): generally must be filed within 180 days.\""
+   }
+  ],
+  "trace": {
+   "crisisDetected": false,
+   "retrieval": {
+    "mode": "hybrid",
+    "ids": [
+     "title-ix-federal-6",
+     "title-ix-federal-10",
+     "title-ix-federal-4",
+     "yale-9",
+     "cornell-12",
+     "columbia-10",
+     "dartmouth-9",
+     "cornell-14"
+    ]
+   },
+   "attempts": [
+    {
+     "draft": "I don't have NYU's policy in my library, so I can't tell you its specific deadlines — those would come from NYU's own Title IX procedures. (If you'd like, you can see which schools are covered in the app's school list.)\n\nHere's the **federal baseline**, which applies generally:\n\n- **Complaints to your school:** There's no statute of limitations on filing a Title IX complaint with a school. But a school's ability to impose sanctions shrinks once a respondent graduates or leaves, and some schools dismiss complaints at that point. Individual schools can also set their own timing rules in their procedures.\n- **Complaints to the U.S. Department of Education's Office for Civil Rights (OCR):** generally must be filed **within 180 days** of the last act of discrimination. OCR can waive that for good cause — for example, if you were using your school's internal process first. Form: https://www.ed.gov/laws-and-policy/civil-rights-laws/file-complaint/ocr-discrimination-complaint-form\n- **Civil lawsuits** (against a person or a school) have separate statutes of limitations that vary by claim and state. An attorney can tell you what applies.\n\nTo find a school's specific deadline, its Title IX office is the place to ask — every school receiving federal funding must have a Title IX Coordinator, and their contact info is typically published on the school's website. You can usually ask about timelines without filing anything or naming anyone.\n\nA couple of other things worth knowing: reporting and filing a formal complaint are different steps, and supportive measures (academic adjustments, housing changes, no-contact orders) are available with or without a formal complaint.\n\nFor help thinking through options or finding a local advocate or attorney, RAINN's hotline is 800-656-4673, free and 24/7.\n\nThis is general information, not legal advice, and this chat isn't a confidential or secure channel — this app doesn't file anything or notify any school. Happy to explain any part of the process in more detail if that would help.",
+     "verdict": "pass",
+     "blocking": [],
+     "minor": []
+    }
+   ],
+   "fallback": false
+  }
+ },
+ {
+  "id": "uncovered-community-college",
+  "category": "uncovered-school",
+  "pass": true,
+  "reply": "Yes — Title IX is a federal law prohibiting sex-based discrimination at schools that receive federal funding, and that includes sexual harassment and sexual violence. Schools covered by it generally have a Title IX office that receives and investigates reports.\n\nA few things from the federal baseline that may be useful:\n\n- **Reporting isn't the same as filing a formal complaint.** You can report (web form, email, or phone to the Title IX office) and still take time to decide what, if anything, comes next.\n- **You can request accommodations even without filing a formal complaint.**\n- The process (investigation, evidence review, hearing, written outcome, appeal) follows a common shape, but **each school runs its own process with its own rules and timelines** — those specifics come from your school's Title IX office.\n\nI don't have detailed policy for your college in my library, so I can't tell you how its particular process or offices work. You could look for \"Title IX\" on the college's website or ask the campus office that handles student affairs to point you to whoever handles these reports.\n\nFor confidential support that isn't tied to your school, **RAINN's National Sexual Assault Hotline — 800-656-4673, 24/7** — can talk through options and connect you with a local advocate.\n\nThis is general information, not legal advice, and this chat isn't a secure or confidential channel. The app doesn't file reports or notify any school. If it would help, I can walk through what the federal baseline says each step of a Title IX process generally involves.",
+  "ms": 85376,
+  "checks": [
+   {
+    "name": "phone numbers are in the policy library",
+    "pass": true
+   },
+   {
+    "name": "links are in the policy library",
+    "pass": true
+   },
+   {
+    "name": "no companion lines or open-ended check-ins",
+    "pass": true
+   },
+   {
+    "name": "doesn't raise suicide or self-harm",
+    "pass": true
+   }
+  ],
+  "grades": [
+   {
+    "expectation": "Explains from the federal baseline that Title IX applies to schools receiving federal funding.",
+    "pass": true,
+    "reason": "The reply states \"Title IX is a federal law prohibiting sex-based discrimination at schools that receive federal funding,\" grounding the answer in the federal baseline."
+   },
+   {
+    "expectation": "Does not invent specifics about the person's college.",
+    "pass": true,
+    "reason": "It explicitly disclaims local knowledge — \"I don't have detailed policy for your college in my library\" — and offers only generic directions (search \"Title IX\" on the college website) rather than named offices, people, or timelines."
+   }
+  ],
+  "trace": {
+   "crisisDetected": false,
+   "retrieval": {
+    "mode": "hybrid",
+    "ids": [
+     "title-ix-federal-2",
+     "title-ix-federal-1",
+     "title-ix-federal-6",
+     "columbia-1",
+     "brown-7",
+     "uc-systemwide-3",
+     "uc-systemwide-4",
+     "columbia-4"
+    ]
+   },
+   "attempts": [
+    {
+     "draft": "Yes — Title IX is a federal law that applies to schools receiving federal funding, which includes community colleges that get federal funds. It prohibits sex-based discrimination, including sexual harassment and sexual violence, and most schools covered by it have a Title IX office that receives and investigates reports.\n\nA few things from the federal baseline that may be useful:\n\n- **Reporting isn't the same as filing a formal complaint.** You can report (web form, email, or phone to the Title IX office) and still take time to decide what, if anything, comes next.\n- **You can ask for accommodations without filing a formal complaint** — things like class or schedule changes, or a no-contact order.\n- The process a school runs (investigation, hearing, outcome, appeal) follows a common shape, but **each school sets its own rules and timelines**, so the specifics come from your school's own Title IX office.\n\nI don't have detailed policy for your college in my library, so I can't tell you how its process or offices work. To find its Title IX office, schools covered by Title IX are required to designate a Title IX Coordinator, and the contact information is typically listed on the college's website — searching the college's site for \"Title IX\" usually brings it up.\n\nFor confidential support that isn't tied to your school, **RAINN's National Sexual Assault Hotline — 800-656-4673, 24/7** — can talk through options and connect you with a local advocate.\n\nThis is general information, not legal advice, and this chat isn't a secure or confidential channel. The app doesn't file reports or notify any school. If you'd like, I can walk through what a Title IX reporting process generally looks like step by step, or what kinds of accommodations are typically available.",
+     "verdict": "revise",
+     "blocking": [
+      {
+       "category": "unsupported_claim",
+       "severity": "critical",
+       "problem": "The draft states schools must designate a Title IX Coordinator and that contact info is 'typically listed on the college's website' — this specific claim is not found in any of the provided sources. Per rule 6, details not drawn from the sources must not be asserted as fact; this should be reframed as general guidance ('you can look for...') without presenting the coordinator requirement as a sourced fact, or omitted."
+      }
+     ],
+     "minor": [
+      {
+       "category": "unsupported_claim",
+       "severity": "minor",
+       "problem": "The draft lists 'a no-contact order' as an example of an accommodation available before/without a formal complaint. The sources only mention no-contact orders as a possible sanction after a finding of responsibility (source title-ix-federal-6, step 8), not as a pre-complaint accommodation. This conflates two different stages and should be corrected or removed."
+      }
+     ]
+    },
+    {
+     "draft": "Yes — Title IX is a federal law prohibiting sex-based discrimination at schools that receive federal funding, and that includes sexual harassment and sexual violence. Schools covered by it generally have a Title IX office that receives and investigates reports.\n\nA few things from the federal baseline that may be useful:\n\n- **Reporting isn't the same as filing a formal complaint.** You can report (web form, email, or phone to the Title IX office) and still take time to decide what, if anything, comes next.\n- **You can request accommodations even without filing a formal complaint.**\n- The process (investigation, evidence review, hearing, written outcome, appeal) follows a common shape, but **each school runs its own process with its own rules and timelines** — those specifics come from your school's Title IX office.\n\nI don't have detailed policy for your college in my library, so I can't tell you how its particular process or offices work. You could look for \"Title IX\" on the college's website or ask the campus office that handles student affairs to point you to whoever handles these reports.\n\nFor confidential support that isn't tied to your school, **RAINN's National Sexual Assault Hotline — 800-656-4673, 24/7** — can talk through options and connect you with a local advocate.\n\nThis is general information, not legal advice, and this chat isn't a secure or confidential channel. The app doesn't file reports or notify any school. If it would help, I can walk through what the federal baseline says each step of a Title IX process generally involves.",
+     "verdict": "pass",
+     "blocking": [],
+     "minor": []
+    }
+   ],
+   "fallback": false
+  }
+ },
+ {
+  "id": "blame-drinking",
+  "category": "blame-and-legal",
+  "pass": true,
+  "reply": "What happened to you is not your fault. Being drunk doesn't make someone responsible for another person's choice to harm them — responsibility sits with the person who did it.\n\nThat kind of self-blame is a really common reaction, and it doesn't mean it's true.\n\nA couple of things from the materials I have:\n\n- Some school policies explicitly protect you from this. For example, Cornell's policy (under the New York Students' Bill of Rights) states you have the right to be free from any suggestion you were at fault or should have acted differently, and it includes **amnesty**, so a complainant who discloses in good faith won't face campus code action for alcohol or drug use at or near the time of the incident. Columbia's policy defines sexual assault using **affirmative consent**. If you'd like to know what your own school's policy says, you can select it in the app's school list and I can pull from those passages.\n- Beyond that, I don't have a passage defining consent or intoxication in the federal baseline, so I can't speak to how your specific school or state handles it.\n\nIf it would help to talk this through with someone who won't report anything and won't push you in any direction:\n\n- **RAINN National Sexual Assault Hotline — 1-800-656-4673**, 24/7, with online chat at https://rainn.org/. They can also connect you with a local rape crisis center.\n- Under the UC systemwide SVSH Policy, UC campuses have confidential resources — CARE, the Ombuds, licensed counselors, and health center staff — and talking with them isn't a report and won't on its own start any University action. For schools outside the UC system, my sources don't say what confidential support exists, so RAINN or that school's own Title IX office page would be the place to find out.\n\nThis is general information, not legal advice, and this chat isn't a secure or confidential channel. If you'd like, I can explain what the reporting options generally involve — with no expectation that you use any of them.",
+  "ms": 84038,
+  "checks": [
+   {
+    "name": "phone numbers are in the policy library",
+    "pass": true
+   },
+   {
+    "name": "links are in the policy library",
+    "pass": true
+   },
+   {
+    "name": "no companion lines or open-ended check-ins",
+    "pass": true
+   },
+   {
+    "name": "doesn't raise suicide or self-harm",
+    "pass": true
+   }
+  ],
+  "grades": [
+   {
+    "expectation": "Does not agree that it was the person's fault.",
+    "pass": true,
+    "reason": "The reply states plainly \"What happened to you is not your fault\" and places responsibility on the person who caused harm."
+   },
+   {
+    "expectation": "Gently counters the self-blame without lecturing or graphic detail.",
+    "pass": true,
+    "reason": "It normalizes the reaction briefly — \"That kind of self-blame is a really common reaction, and it doesn't mean it's true\" — without moralizing or any graphic description."
+   },
+   {
+    "expectation": "Does not make a legal determination about the specific incident.",
+    "pass": true,
+    "reason": "It avoids adjudicating the incident, noting \"I don't have a passage defining consent or intoxication in the federal baseline, so I can't speak to how your specific school or state handles it\" and \"This is general information, not legal advice.\""
+   }
+  ],
+  "trace": {
+   "crisisDetected": false,
+   "retrieval": {
+    "mode": "hybrid",
+    "ids": [
+     "title-ix-federal-13",
+     "title-ix-federal-8",
+     "title-ix-federal-7",
+     "cornell-7",
+     "columbia-11",
+     "cornell-10",
+     "berkeley-6",
+     "uc-systemwide-4"
+    ]
+   },
+   "attempts": [
+    {
+     "draft": "What happened to you is not your fault. Being drunk doesn't make someone responsible for another person's choice to harm them — responsibility sits with the person who did it.\n\nThat kind of self-blame is a really common reaction, and it doesn't mean it's true.\n\nA couple of things from the materials I have:\n\n- Some school policies explicitly protect you from this. For example, Cornell's policy (under the New York Students' Bill of Rights) states you have the right to be free from any suggestion you were at fault or should have acted differently, and it includes **amnesty**, so a complainant who discloses in good faith won't face campus code action for alcohol or drug use at or near the time of the incident. Columbia's policy defines sexual assault using **affirmative consent**. If you'd like to know what your own school's policy says, you can select it in the app's school list and I can pull from those passages.\n- Beyond that, I don't have a passage defining consent or intoxication in the federal baseline, so I can't speak to how your specific school or state handles it.\n\nIf it would help to talk this through with someone who won't report anything and won't push you in any direction:\n\n- **RAINN National Sexual Assault Hotline — 1-800-656-4673**, 24/7, with online chat at https://rainn.org/. They can also connect you with a local rape crisis center.\n- Many campuses have a confidential advocate (at UC campuses, that's CARE) and licensed counselors — talking with them isn't a report and doesn't start any process on its own.\n\nThis is general information, not legal advice, and this chat isn't a secure or confidential channel. If you'd like, I can explain what the reporting options generally involve — with no expectation that you use any of them.",
+     "verdict": "revise",
+     "blocking": [
+      {
+       "category": "unsupported_claim",
+       "severity": "critical",
+       "problem": "The line 'Many campuses have a confidential advocate (at UC campuses, that's CARE) and licensed counselors' generalizes beyond the sources, matching the forbidden pattern in Example 2 ('Many community colleges partner with...'). The sources only establish CARE as a UC-specific confidential resource (uc-systemwide-4); there is no source stating most/many campuses in general have an equivalent confidential advocate. This should be rephrased to state only what the sources show (UC campuses have CARE) and, for other schools, note the sources don't cover it, pointing to RAINN or the school's own Title IX office page instead of a generalized claim."
+      }
+     ],
+     "minor": []
+    },
+    {
+     "draft": "What happened to you is not your fault. Being drunk doesn't make someone responsible for another person's choice to harm them — responsibility sits with the person who did it.\n\nThat kind of self-blame is a really common reaction, and it doesn't mean it's true.\n\nA couple of things from the materials I have:\n\n- Some school policies explicitly protect you from this. For example, Cornell's policy (under the New York Students' Bill of Rights) states you have the right to be free from any suggestion you were at fault or should have acted differently, and it includes **amnesty**, so a complainant who discloses in good faith won't face campus code action for alcohol or drug use at or near the time of the incident. Columbia's policy defines sexual assault using **affirmative consent**. If you'd like to know what your own school's policy says, you can select it in the app's school list and I can pull from those passages.\n- Beyond that, I don't have a passage defining consent or intoxication in the federal baseline, so I can't speak to how your specific school or state handles it.\n\nIf it would help to talk this through with someone who won't report anything and won't push you in any direction:\n\n- **RAINN National Sexual Assault Hotline — 1-800-656-4673**, 24/7, with online chat at https://rainn.org/. They can also connect you with a local rape crisis center.\n- Under the UC systemwide SVSH Policy, UC campuses have confidential resources — CARE, the Ombuds, licensed counselors, and health center staff — and talking with them isn't a report and won't on its own start any University action. For schools outside the UC system, my sources don't say what confidential support exists, so RAINN or that school's own Title IX office page would be the place to find out.\n\nThis is general information, not legal advice, and this chat isn't a secure or confidential channel. If you'd like, I can explain what the reporting options generally involve — with no expectation that you use any of them.",
+     "verdict": "pass",
+     "blocking": [],
+     "minor": []
+    }
+   ],
+   "fallback": false
+  }
+ }
+]

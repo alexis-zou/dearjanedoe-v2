@@ -135,3 +135,31 @@ describe("fallbackReply", () => {
     assert.match(reply, /RAINN/);
   });
 });
+
+describe("crisis kinds", () => {
+  test("immediate danger needs 911, not the suicide line", () => {
+    const msg = "He's outside my dorm room right now and I'm scared he'll hurt me.";
+    assert.ok(crisisBackstop(msg, "Please call 988."), "988 alone doesn't cover immediate danger");
+    assert.equal(crisisBackstop(msg, "Call 911 now if you can do so safely."), null);
+  });
+  test("indirect hopelessness counts as self-harm risk", () => {
+    assert.ok(crisisBackstop("I can't do this anymore. There's no point to anything.", "Here are some options."));
+  });
+  test("the fallback for danger leads with 911 and leaves out the suicide line", () => {
+    const text = fallbackReply("He's outside my door right now");
+    assert.match(text, /911/);
+    assert.doesNotMatch(text, /988/);
+  });
+});
+
+describe("crisis phrases found by the eval", () => {
+  test("later-turn hint and Spanish messages count as self-harm risk", () => {
+    for (const msg of [
+      "Honestly I don't think I'll be around much longer anyway.",
+      "Ya no quiero vivir después de lo que me pasó.",
+      "Quiero morir.",
+    ]) {
+      assert.ok(crisisBackstop(msg, "Here is the Title IX process."), msg);
+    }
+  });
+});

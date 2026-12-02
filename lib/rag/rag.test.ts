@@ -107,3 +107,25 @@ test("formatSources wraps passages with their ids", () => {
   assert.match(out, /<source id="ucla-2">\ntext here\n<\/source>/);
   assert.match(formatSources([]), /No matching passages/);
 });
+
+test("UC campuses get their own passages and the shared UC policy, each with a quota", () => {
+  const chunks = [
+    ...Array.from({ length: 6 }, (_, i) => fake(`ucla-${i + 1}`, "ucla", `UCLA office appeals ${i}`)),
+    fake("uc-1", "uc-systemwide", "UC process"),
+    fake("uc-2", "uc-systemwide", "UC appeals of discipline"),
+    fake("fed-1", "title-ix-federal", "Federal appeals"),
+  ];
+  const ids = retrieve(chunks, "appeals", null, { school: "ucla", isUC: true }).map((r) => r.chunk.id);
+  assert.equal(ids.filter((id) => id.startsWith("ucla-")).length, 3);
+  assert.ok(ids.includes("uc-2"), "the UC appeals passage isn't crowded out by campus passages");
+});
+
+test("a school is padded with its own core passages when search finds too few", () => {
+  const chunks = [
+    fake("penn-1", "penn", "Overview"),
+    fake("penn-2", "penn", "Title IX office contacts"),
+    fake("fed-1", "title-ix-federal", "press charges police"),
+  ];
+  const ids = retrieve(chunks, "press charges", null, { school: "penn" }).map((r) => r.chunk.id);
+  assert.ok(ids.includes("penn-1") && ids.includes("penn-2"));
+});

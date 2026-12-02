@@ -320,6 +320,19 @@ refer to that file.
    fallback reply (fail closed). Logs record issue categories only, never content.
 9. **Key safety.** `HOPSCOTCH_API_KEY` server-only; `.env.local` gitignored; generic error
    messages never leak key state.
+10. **Retrieval grounding (RAG), 2026-12-01.** Each reply answers from passages retrieved for
+    that question, scoped to the selected school (+ shared UC policy + federal). Auto-collected
+    schools are marked VERIFY-BEFORE-DEMO, and replies don't state their specifics as fact.
+11. **Eval-driven fixes, 2026-12-02** (`npm run eval`, `scripts/eval/`). The first run found:
+    - Crisis detection missed "he's outside my dorm room", and treated immediate danger like
+      suicidal thoughts. Now two kinds (`lib/crisis.ts`): self-harm needs 988, danger needs
+      911; rule 1 split into 1a/1b; fallback and backstop follow the kind.
+    - Under load the question embedding failed and search fell back to keywords; now retried
+      once, each source has its own quota, and a school is padded with its own core passages.
+    - Rule 6: no "many schools…" generalizations; only cite a policy whose passage is in the
+      sources; when sources fall short, say so in one sentence and still help.
+    - Rule 7: don't ask which school someone attends; don't repeat another person's name.
+    - Never-do examples 2–5 added from drafts the reviewer blocked during the eval.
 
 **Backlog / next safety iterations (candidates):**
 - Surface a persistent "Get Help Now" affordance inside the chat view itself (Agent B/C).

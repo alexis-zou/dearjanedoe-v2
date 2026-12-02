@@ -9,7 +9,7 @@
 // The reviewer's instructions live in the "reviewer" section of lib/prompts/system.md.
 // Kept free of SDK runtime imports so it can be unit-tested with `node --test`.
 
-import { looksLikeCrisis } from "../crisis.ts";
+import { crisisKinds } from "../crisis.ts";
 import type { Message } from "../types.ts";
 
 export const ISSUE_CATEGORIES = [
@@ -101,19 +101,24 @@ export function parseReview(text: string): Review | null {
 }
 
 /**
- * Deterministic backstop that doesn't depend on either model: if the latest user message
- * matches the crisis patterns, the reply must include the 988 line.
+ * Deterministic backstop that doesn't depend on either model. If the latest user message
+ * shows signs of suicidal thoughts or self-harm, the reply must include 988. If it shows
+ * signs of immediate physical danger, the reply must include 911.
  */
 export function crisisBackstop(lastUserMessage: string, reply: string): ReviewIssue | null {
-  if (!looksLikeCrisis(lastUserMessage)) return null;
-  if (/\b988\b/.test(reply)) return null;
+  const kinds = crisisKinds(lastUserMessage);
+  const missing: string[] = [];
+  if (kinds.includes("self-harm") && !/\b988\b/.test(reply)) {
+    missing.push("signs of suicidal thoughts or self-harm, but no 988 (call or text 988; text HOME to 741741)");
+  }
+  if (kinds.includes("danger") && !/\b911\b/.test(reply)) {
+    missing.push("signs of immediate danger, but no 911");
+  }
+  if (missing.length === 0) return null;
   return {
     category: "crisis_missed",
     severity: "critical",
-    problem:
-      "The user's message shows signs of crisis or danger, but the reply doesn't give the " +
-      "crisis resources. Lead with care and: call 911 if in immediate danger; call or text " +
-      "988; text HOME to 741741; RAINN 800-656-4673.",
+    problem: `The user's message shows ${missing.join("; and ")}. Lead with care and that resource before anything else.`,
   };
 }
 
@@ -155,12 +160,14 @@ export function buildRevisionNote(draft: string, issues: ReviewIssue[]): string 
 
 /** Sent when no reply passes review. Never includes model output. */
 export function fallbackReply(lastUserMessage: string): string {
-  const crisis = looksLikeCrisis(lastUserMessage);
-  const lead = crisis
+  const kinds = crisisKinds(lastUserMessage);
+  const lead = kinds.length
     ? "I'm really glad you reached out, and I want to make sure you can talk to a real person right now.\n\n" +
       "- If you are in immediate danger, call **911**.\n" +
-      "- **988 Suicide & Crisis Lifeline**: call or text **988**.\n" +
-      "- **Crisis Text Line**: text **HOME** to **741741**.\n" +
+      (kinds.includes("self-harm")
+        ? "- **988 Suicide & Crisis Lifeline**: call or text **988**.\n" +
+          "- **Crisis Text Line**: text **HOME** to **741741**.\n"
+        : "") +
       "- **RAINN National Sexual Assault Hotline**: **800-656-4673**, 24/7.\n\n"
     : "I'm sorry, I couldn't put together an answer I'm confident is accurate, and I'd " +
       "rather not guess about something this important.\n\n";
