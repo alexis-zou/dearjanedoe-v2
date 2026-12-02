@@ -2,7 +2,7 @@
 // No "use client": parsing + markdown rendering happen on the server, and the rendered
 // panels are handed to the client-side SchoolPicker as props.
 import type { ReactNode } from "react";
-import type { School } from "@/lib/types";
+import { SCHOOLS, type School } from "@/lib/types";
 
 /* ------------------------------------------------------------------ */
 /* Parsing                                                             */
@@ -107,7 +107,10 @@ export function parsePolicyDoc(raw: string): PolicyDoc {
     const value = f.value.join("\n").trim();
     if (/verify-before-demo/.test(f.key)) {
       unverified = true; // internal authoring note: never displayed
-    } else if (/^as of$/.test(f.key)) {
+    } else if (/^status$/.test(f.key)) {
+      // e.g. "AUTO-COLLECTED — not reviewed by a person (VERIFY-BEFORE-DEMO)": never displayed
+      if (/verify-before-demo|auto-collected/i.test(value)) unverified = true;
+    } else if (/^(as of|retrieved)$/.test(f.key)) {
       asOf = spellDates(value.replace(/\s+/g, " ").replace(/\.\s*$/, ""));
     } else if (/source/.test(f.key)) {
       sources = value;
@@ -390,19 +393,11 @@ export function Markdown({ source, headingOffset = 1 }: { source: string; headin
 /* School policy panel                                                 */
 /* ------------------------------------------------------------------ */
 
-/**
- * Official Title IX office pages. URLs are the ones the corpus cites (checked live
- * 2026-11-06: titleix.stanford.edu redirects to share.stanford.edu, the
- * "SHARE Title IX and Title VI Office").
- */
-export const TITLE_IX_OFFICES: Record<School, { label: string; url: string }> = {
-  cornell: { label: "Cornell's Title IX office", url: "https://titleix.cornell.edu/" },
-  stanford: { label: "Stanford's SHARE Title IX Office", url: "https://titleix.stanford.edu/" },
-  berkeley: {
-    label: "UC Berkeley's Office for the Prevention of Harassment & Discrimination (OPHD)",
-    url: "https://ophd.berkeley.edu/",
-  },
-};
+/** Official Title IX office pages (from the school list in lib/types.ts). */
+export const TITLE_IX_OFFICES = Object.fromEntries(SCHOOLS.map((s) => [s.id, s.office])) as Record<
+  School,
+  { label: string; url: string }
+>;
 
 export default function PolicyView({
   school,
@@ -440,7 +435,7 @@ export default function PolicyView({
             confirm them with {office.label} before relying on them.
           </p>
         )}
-        <p>
+        {office.url && (<p>
           <a
             href={office.url}
             target="_blank"
@@ -451,7 +446,7 @@ export default function PolicyView({
             <span className="sr-only"> (opens in a new tab)</span>
             <span aria-hidden="true">↗</span>
           </a>
-        </p>
+        </p>)}
       </div>
 
       {doc?.intro && (

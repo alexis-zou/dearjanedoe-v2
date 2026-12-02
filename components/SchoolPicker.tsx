@@ -8,6 +8,8 @@ import MessageList from "@/components/MessageList";
 import { chat } from "@/lib/api";
 import { SCHOOLS, type Message, type School } from "@/lib/types";
 
+const SORTED_SCHOOLS = [...SCHOOLS].sort((a, b) => a.name.localeCompare(b.name));
+
 const STARTER_QUESTIONS = [
   "What can I do if I don't want to file a formal complaint?",
   "What supportive measures can I ask for?",
@@ -128,8 +130,8 @@ function SchoolQA({ school, schoolName }: { school: School; schoolName: string }
 }
 
 /**
- * School navigator: native radio group (arrow keys move + select, Tab leaves the
- * group), the selected school's pre-rendered policy panel, and a school-scoped Q&A.
+ * School navigator: a native <select> listing schools A–Z (keyboard and screen-reader
+ * friendly, and it scales to many schools), the selected school's pre-rendered policy panel, and a school-scoped Q&A.
  * `panels` are server-rendered PolicyView elements, so markdown never ships as JS.
  */
 export default function SchoolPicker({ panels }: { panels: Record<School, ReactNode> }) {
@@ -138,27 +140,24 @@ export default function SchoolPicker({ panels }: { panels: Record<School, ReactN
 
   return (
     <div className="flex flex-col gap-6">
-      <fieldset>
-        <legend className="mb-2 text-lg font-semibold text-foreground">Choose a school</legend>
-        <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-          {SCHOOLS.map((s) => (
-            <label
-              key={s.id}
-              className="flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border border-border bg-surface px-4 py-3 text-foreground transition-colors hover:border-primary has-checked:border-primary has-checked:bg-primary-soft has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring"
-            >
-              <input
-                type="radio"
-                name="school"
-                value={s.id}
-                checked={school === s.id}
-                onChange={() => setSchool(s.id)}
-                className="size-5 shrink-0 accent-primary focus-visible:outline-none"
-              />
-              <span className="font-medium">{s.name}</span>
-            </label>
+      <div className="flex flex-col gap-2">
+        <label htmlFor="school-select" className="text-lg font-semibold text-foreground">
+          Choose a school
+        </label>
+        <select
+          id="school-select"
+          value={school ?? ""}
+          onChange={(e) => setSchool((e.target.value || null) as School | null)}
+          className="min-h-12 w-full max-w-md rounded-xl border border-border bg-surface px-4 py-3 text-foreground hover:border-primary focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        >
+          <option value="">Select your school…</option>
+          {SORTED_SCHOOLS.map((s) => (
+            <option key={s.id} value={s.id}>
+              {s.name}
+            </option>
           ))}
-        </div>
-      </fieldset>
+        </select>
+      </div>
 
       {!school && (
         <p className="text-muted">

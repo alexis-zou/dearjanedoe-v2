@@ -1,35 +1,41 @@
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import PolicyView, { Markdown, parsePolicyDoc, type PolicyDoc } from "@/components/PolicyView";
 import SchoolPicker from "@/components/SchoolPicker";
+import { loadDocs } from "@/lib/rag/load";
 import { SCHOOLS, type School } from "@/lib/types";
 
 export const metadata: Metadata = {
   title: "University Navigator — Dear Jane Doe",
   description:
-    "Plain-language summaries of Title IX options at Cornell, Stanford, and UC Berkeley, plus the federal baseline. General information, not legal advice.",
+    "Plain-language summaries of Title IX options at University of California campuses, Ivy League schools, and Stanford, plus the federal baseline. General information, not legal advice.",
 };
 
-// Corpus files (owned by Agent A) are read once at module scope — they don't vary by
-// request, so the page prerenders statically under cacheComponents. Literal paths keep
-// file tracing narrow (same approach as app/api/chat/route.ts).
-function load(read: () => string): PolicyDoc | null {
-  try {
-    const raw = read();
-    return raw.trim() ? parsePolicyDoc(raw) : null;
-  } catch {
-    return null; // missing file -> friendly "not available" state in PolicyView
-  }
+// Policy text comes from data/rag/docs.json, which `npm run rag:build` writes from
+// content/corpus/. It doesn't vary by request, so the page prerenders statically.
+function load(raw: string | undefined): PolicyDoc | null {
+  return raw?.trim() ? parsePolicyDoc(raw) : null; // missing -> "not available" state
 }
 
-const DOCS: Record<School, PolicyDoc | null> = {
-  cornell: load(() => readFileSync(join(process.cwd(), "content/corpus/cornell.md"), "utf8")),
-  stanford: load(() => readFileSync(join(process.cwd(), "content/corpus/stanford.md"), "utf8")),
-  berkeley: load(() => readFileSync(join(process.cwd(), "content/corpus/berkeley.md"), "utf8")),
-};
-const FEDERAL = load(() => readFileSync(join(process.cwd(), "content/corpus/title-ix-federal.md"), "utf8"));
+let RAW: Record<string, string> = {};
+try {
+  RAW = loadDocs();
+} catch {
+  // No index built yet: every panel shows its friendly "not available" state.
+}
+
+// UC campuses show their own offices, then the systemwide policy every campus follows.
+const UC_SYSTEMWIDE = load(RAW["uc-systemwide"]);
+const DOCS = Object.fromEntries(
+  SCHOOLS.map((s) => {
+    const doc = load(RAW[s.id]);
+    if (doc && s.group === "uc" && UC_SYSTEMWIDE) {
+      doc.body += `\n\n## UC systemwide SVSH policy (applies at every UC campus)\n\n${UC_SYSTEMWIDE.body}`;
+    }
+    return [s.id, doc];
+  }),
+) as Record<School, PolicyDoc | null>;
+const FEDERAL = load(RAW["title-ix-federal"]);
 
 export default function UniversityPage() {
   const panels = Object.fromEntries(
@@ -64,7 +70,8 @@ export default function UniversityPage() {
           At a different school?
         </h2>
         <p>
-          School-specific summaries here cover only Cornell, Stanford, and UC Berkeley.
+          School-specific summaries here cover University of California campuses, the Ivy
+          League, and Stanford.
           Every school that receives federal funding follows the same federal Title IX
           baseline and must have a Title IX Coordinator whose contact information is
           published. To find yours, search for{" "}

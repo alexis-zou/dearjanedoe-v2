@@ -23,7 +23,7 @@ const QUICK_LINKS = [
   {
     href: "/university",
     title: "Your University",
-    body: "Cornell, Stanford, or Berkeley Title IX offices and process.",
+    body: "Title IX offices and process at UC campuses, the Ivy League, and Stanford.",
     accent: "from-[#9ed9b8] to-[#8db7f0]",
     icon: (
       <path d="M12 3 2 8l10 5 10-5-10-5zM6 10.5V15c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5" />

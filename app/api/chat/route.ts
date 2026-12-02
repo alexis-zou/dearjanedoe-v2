@@ -1,8 +1,11 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import Anthropic from "@anthropic-ai/sdk";
-import type { ChatRequest, Message, School } from "@/lib/types";
+import { SCHOOLS, type ChatRequest, type Message } from "@/lib/types";
 import { looksLikeCrisis } from "@/lib/crisis";
+import { embed } from "@/lib/rag/embed";
+import { loadIndex } from "@/lib/rag/load";
+import { formatSources, retrieve } from "@/lib/rag/search";
 import { parsePromptFile } from "@/lib/ai/prompts";
 import {
   REVIEW_SCHEMA,
@@ -36,14 +39,18 @@ const MAX_REVISIONS = 1;
 const MAX_MESSAGES = 40;
 const MAX_CHARS_PER_MESSAGE = 8000;
 
-const VALID_SCHOOLS: School[] = ["cornell", "stanford", "berkeley"];
+// The question's embedding is one quick call; if it's slow or fails we fall back to
+// keyword-only search rather than failing the reply.
+const EMBED_TIMEOUT_MS = 4000;
 
-// ---- Build the byte-stable prompts from lib/prompts/system.md + the corpus ----
-// Keep these exact strings identical across requests so prompt caching hits.
+// ---- Build the byte-stable prompts from lib/prompts/system.md + the school list ----
+// Keep these exact strings identical across requests so prompt caching hits. The policy
+// text itself is no longer here: each question gets its own retrieved passages (RAG) in
+// the user turn, see retrieveSources below.
 interface Prompts {
-  /** Writer system prompt: rules + never-do examples + corpus. */
+  /** Writer system prompt: rules + never-do examples + covered schools. */
   writer: string;
-  /** Reviewer system prompt: reviewer instructions + the writer's rules, examples and corpus. */
+  /** Reviewer system prompt: reviewer instructions + the writer's rules and examples. */
   reviewer: string;
   /** Appended (uncached) when the latest user message looks like a crisis. */
   crisisOverride: string;
@@ -54,29 +61,19 @@ function loadPrompts(): Prompts {
   // Literal paths so the bundler statically traces exactly these files
   // (a variable path would cause it to trace/bundle the whole project).
   const file = parsePromptFile(readFileSync(join(root, "lib/prompts/system.md"), "utf8"));
-  const federal = readFileSync(join(root, "content/corpus/title-ix-federal.md"), "utf8");
-  const cornell = readFileSync(join(root, "content/corpus/cornell.md"), "utf8");
-  const stanford = readFileSync(join(root, "content/corpus/stanford.md"), "utf8");
-  const berkeley = readFileSync(join(root, "content/corpus/berkeley.md"), "utf8");
+  const covered = SCHOOLS.map(
+    (s) => `- ${s.name}${s.group === "uc" ? " (University of California)" : s.group === "ivy" ? " (Ivy League)" : ""}`,
+  ).join("\n");
 
   const writer = [
     file.rules,
-    "\n\n",
     file["never-do"],
-    "\n\n===== GROUNDING CORPUS (answer only from this) =====\n",
-    "## FEDERAL BASELINE\n",
-    federal,
-    "\n\n## SCHOOL: CORNELL\n",
-    cornell,
-    "\n\n## SCHOOL: STANFORD\n",
-    stanford,
-    "\n\n## SCHOOL: BERKELEY\n",
-    berkeley,
-  ].join("\n");
+    `## COVERED SCHOOLS\nThe policy library has a section for each of these schools:\n${covered}`,
+  ].join("\n\n");
 
   return {
     writer,
-    reviewer: `${file.reviewer}\n\n===== RULES, NEVER-DO EXAMPLES AND CORPUS THE ASSISTANT WAS GIVEN =====\n\n${writer}`,
+    reviewer: `${file.reviewer}\n\n===== RULES AND NEVER-DO EXAMPLES THE ASSISTANT WAS GIVEN =====\n\n${writer}`,
     crisisOverride: file["crisis-override"],
   };
 }
@@ -128,7 +125,8 @@ export async function POST(req: Request) {
   if (clean.length === 0 || clean[clean.length - 1].role !== "user") {
     return badRequest("The last message must be from the user.");
   }
-  if (school !== undefined && !VALID_SCHOOLS.includes(school)) {
+  const schoolInfo = school === undefined ? undefined : SCHOOLS.find((s) => s.id === school);
+  if (school !== undefined && !schoolInfo) {
     return badRequest("Unknown school.");
   }
 
@@ -153,14 +151,19 @@ export async function POST(req: Request) {
     );
   }
 
-  // ---- Tell the model which school via the user turn (keeps the cached prefix stable) ----
+  // What the person actually typed. Crisis checks and the fallback use this, never the
+  // retrieved passages (which can mention self-harm in a policy context).
+  const userText = clean[clean.length - 1].content;
+
+  // ---- RAG: retrieve the passages for this question and put them in the user turn ----
+  // (The user turn, not the system prompt, so the cached system prefix stays byte-stable.)
+  const crisis = looksLikeCrisis(userText);
+  const sources = await retrieveSources(clean, apiKey, schoolInfo, crisis);
   const outgoing = clean.map((m) => ({ ...m }));
   const last = outgoing[outgoing.length - 1];
-  const schoolName =
-    school === "cornell" ? "Cornell" : school === "stanford" ? "Stanford" : school === "berkeley" ? "Berkeley" : null;
-  if (schoolName) {
-    last.content = `${last.content}\n\n[School context: ${schoolName}]`;
-  }
+  last.content =
+    `${sources}\n\n<question>\n${userText}\n</question>` +
+    (schoolInfo ? `\n\n[School context: ${schoolInfo.name}]` : "");
 
   // ---- System blocks: cached grounding prefix (+ optional non-cached crisis block) ----
   const systemBlocks: Anthropic.Beta.BetaTextBlockParam[] = [
@@ -171,13 +174,13 @@ export async function POST(req: Request) {
       cache_control: { type: "ephemeral" },
     },
   ];
-  if (looksLikeCrisis(last.content)) {
+  if (crisis) {
     systemBlocks.push({ type: "text", text: prompts.crisisOverride });
   }
 
   // Hopscotch wants the key as a Bearer token, so pass it as authToken, not apiKey.
   const anthropic = new Anthropic({ apiKey: null, authToken: apiKey, baseURL: HOPSCOTCH_BASE_URL });
-  const lastUserMessage = last.content;
+  const lastUserMessage = userText;
 
   try {
     let draft = await writeReply(anthropic, systemBlocks, outgoing);
@@ -217,6 +220,41 @@ export async function POST(req: Request) {
       { status: 502, headers: NO_STORE },
     );
   }
+}
+
+/**
+ * Retrieve passages for the latest question. The search text includes the previous user
+ * message too, so follow-ups like "what about appeals?" keep their topic.
+ */
+async function retrieveSources(
+  conversation: Message[],
+  apiKey: string,
+  school: (typeof SCHOOLS)[number] | undefined,
+  crisis: boolean,
+): Promise<string> {
+  const userTurns = conversation.filter((m) => m.role === "user").slice(-2);
+  let query = userTurns.map((m) => m.content).join("\n");
+  // A crisis message rarely names the help it needs, so also look for the school's
+  // confidential, round-the-clock support to offer alongside the crisis lines.
+  if (crisis) query += "\nconfidential advocate 24/7 crisis line counseling emergency support";
+
+  let queryEmbedding: Float32Array | null = null;
+  try {
+    [queryEmbedding] = await embed([query], "search_query", apiKey, AbortSignal.timeout(EMBED_TIMEOUT_MS));
+  } catch (err) {
+    console.warn(`[/api/chat] query embedding failed, using keyword search only: ${(err as Error).message}`);
+  }
+
+  const results = retrieve(loadIndex(), query, queryEmbedding, {
+    school: school?.id,
+    isUC: school?.group === "uc",
+  });
+  // Passage ids only (no content), so we can see what retrieval picked.
+  console.log(
+    `[/api/chat] retrieved mode=${queryEmbedding ? "hybrid" : "keyword"} ` +
+      `ids=${results.map((r) => r.chunk.id).join(",")}`,
+  );
+  return formatSources(results);
 }
 
 type Usage = {
